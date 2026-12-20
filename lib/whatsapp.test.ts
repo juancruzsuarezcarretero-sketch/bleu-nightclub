@@ -7,6 +7,10 @@ describe("formulario de contacto", () => {
   it("valida solo con los campos que tiene el formulario", () => {
     expect(contactSchema.safeParse({ ...datos, telefono: "", website: "" }).success).toBe(true);
   });
+  it("rechaza nombre o mensaje hechos solo de espacios", () => {
+    expect(contactSchema.safeParse({ ...datos, mensaje: " ".repeat(12) }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...datos, nombre: "   " }).success).toBe(false);
+  });
   it("arma el mensaje y omite el teléfono vacío", () => {
     const texto = buildContactWhatsAppMessage({ ...datos, telefono: " " });
     expect(texto).toContain("Motivo: Prensa");

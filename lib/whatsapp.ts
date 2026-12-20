@@ -15,7 +15,7 @@ export function buildContactWhatsAppMessage(data: {
     `Nombre: ${data.nombre}`,
     `Motivo: ${data.motivo}`,
     ...(data.telefono?.trim() ? [`Teléfono: ${data.telefono.trim()}`] : []),
-    data.mensaje.trim(),
+    data.mensaje,
   ].join("\n");
 }
 

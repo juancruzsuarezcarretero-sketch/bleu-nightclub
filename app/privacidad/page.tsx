@@ -23,8 +23,9 @@ export default function Page() {
         <ul>
           <li>
             <strong>Formulario de contacto:</strong> nombre, teléfono
-            (opcional), motivo y mensaje. El sitio no los guarda: arma el
-            mensaje para que lo envíes por WhatsApp.
+            (opcional), motivo y mensaje. El sitio no los guarda: al tocar
+            Enviar se pasan a WhatsApp, que abre el mensaje armado para que
+            confirmes el envío.
           </li>
           <li>
             <strong>Reservas:</strong> nombre, número de WhatsApp, fecha,
