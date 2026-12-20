@@ -22,8 +22,9 @@ export default function Page() {
         <p>Solo los que vos nos enviás a través de los formularios del sitio:</p>
         <ul>
           <li>
-            <strong>Formulario de contacto:</strong> nombre, email, teléfono
-            (opcional), motivo y mensaje.
+            <strong>Formulario de contacto:</strong> nombre, teléfono
+            (opcional), motivo y mensaje. El sitio no los guarda: arma el
+            mensaje para que lo envíes por WhatsApp.
           </li>
           <li>
             <strong>Reservas:</strong> nombre, número de WhatsApp, fecha,

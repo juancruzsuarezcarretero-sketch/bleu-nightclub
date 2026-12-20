@@ -4,6 +4,21 @@ export function whatsappUrl(numero: string, message?: string): string {
   return `${base}?text=${encodeURIComponent(message)}`;
 }
 
+export function buildContactWhatsAppMessage(data: {
+  nombre: string;
+  motivo: string;
+  mensaje: string;
+  telefono?: string;
+}): string {
+  return [
+    "Hola! Les escribo desde la web:",
+    `Nombre: ${data.nombre}`,
+    `Motivo: ${data.motivo}`,
+    ...(data.telefono?.trim() ? [`Teléfono: ${data.telefono.trim()}`] : []),
+    data.mensaje.trim(),
+  ].join("\n");
+}
+
 export function buildReservationWhatsAppMessage(data: {
   sector: string;
   evento?: string;

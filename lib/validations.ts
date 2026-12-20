@@ -5,7 +5,6 @@ export const contactSchema = z.object({
     .string()
     .min(2, "El nombre debe tener al menos 2 caracteres")
     .max(100, "El nombre es demasiado largo"),
-  email: z.string().email("Ingresá un email válido"),
   telefono: z.string().optional(),
   motivo: z.enum([
     "Reservas",

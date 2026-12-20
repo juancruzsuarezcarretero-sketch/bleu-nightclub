@@ -16,6 +16,7 @@ import { useContent } from "@/context/ContentContext";
 import { enlacesInstagram, usuarioInstagram } from "@/lib/content";
 import {
   whatsappUrl,
+  buildContactWhatsAppMessage,
   buildReservationWhatsAppMessage,
 } from "@/lib/whatsapp";
 import {
@@ -24,19 +25,14 @@ import {
 } from "@/lib/reservation-selection";
 import { useReservation, INTENT_KEY } from "@/context/ReservationContext";
 
-const MAX_SUBMISSIONS = 3;
-const SESSION_KEY = "bleu_contact_submissions";
-
 export default function Contacto() {
   const { contacto } = useContent();
   const sectionRef = useRef<HTMLElement>(null);
   const { selection, clearReservation } = useReservation();
   const isReservationMode = Boolean(selection);
 
-  const [submitStatus, setSubmitStatus] = useState<
-    "idle" | "loading" | "success" | "error" | "rate-limited"
-  >("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [contactUrl, setContactUrl] = useState("");
 
   const generalForm = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -50,7 +46,6 @@ export default function Contacto() {
 
   useEffect(() => {
     setSubmitStatus("idle");
-    setErrorMessage("");
   }, [selection]);
 
   useEffect(() => {
@@ -81,34 +76,19 @@ export default function Contacto() {
     return () => observer.disconnect();
   }, [clearReservation]);
 
-  const onGeneralSubmit = async (data: ContactFormData) => {
-    const count = parseInt(sessionStorage.getItem(SESSION_KEY) || "0", 10);
-    if (count >= MAX_SUBMISSIONS) { setSubmitStatus("rate-limited"); return; }
+  const onGeneralSubmit = (data: ContactFormData) => {
     if (data.website) return;
-    setSubmitStatus("loading");
-    setErrorMessage("");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const result = await res.json();
-      if (!res.ok) { setSubmitStatus("error"); setErrorMessage(result.error || "Error al enviar el mensaje"); return; }
-      sessionStorage.setItem(SESSION_KEY, String(count + 1));
-      setSubmitStatus("success");
-      generalForm.reset({ motivo: "Reservas" });
-    } catch {
-      setSubmitStatus("error");
-      setErrorMessage("Error de conexion. Intentá de nuevo.");
-    }
+    const url = whatsappUrl(contacto.whatsapp, buildContactWhatsAppMessage(data));
+    window.open(url, "_blank", "noopener,noreferrer");
+    setContactUrl(url);
+    setSubmitStatus("success");
+    generalForm.reset({ motivo: "Reservas" });
   };
 
   const onReservationSubmit = async (data: ReservationFormData) => {
     if (!selection) return;
     if (data.website) return;
     setSubmitStatus("loading");
-    setErrorMessage("");
     const price = calculateReservationPrice(selection, data.personas);
 
     const message = buildReservationWhatsAppMessage({
@@ -196,7 +176,6 @@ export default function Contacto() {
                   <textarea {...reservationForm.register("mensaje")} rows={4} className="w-full resize-none border border-white/10 bg-[#050508]/50 px-4 py-2.5 font-mono text-sm text-[#F0F0F0] outline-none focus:border-[#FF6A00]" />
                 </div>
                 {submitStatus === "success" && <p className="font-mono text-sm text-green-400">WhatsApp abierto. Completa el envio para confirmar.</p>}
-                {submitStatus === "error" && <p className="font-mono text-sm text-red-400">{errorMessage}</p>}
                 <button type="submit" disabled={submitStatus === "loading"} className={"w-full py-3 font-mono text-xs uppercase tracking-widest text-[#F0F0F0] transition-all disabled:opacity-50 " + (selection.theme === "purple" ? "bg-[#9933cc] hover:bg-[#9933cc]/90" : "bg-[#C89020] hover:bg-[#C89020]/90")}>
                   {submitStatus === "loading" ? "Guardando..." : "Enviar"}
                 </button>
@@ -228,11 +207,14 @@ export default function Contacto() {
                   <textarea {...generalForm.register("mensaje")} rows={5} className="w-full resize-none border border-white/10 bg-[#050508]/50 px-4 py-2.5 font-mono text-sm text-[#F0F0F0] outline-none focus:border-[#FF6A00]" />
                   {generalForm.formState.errors.mensaje && <p className="mt-1 font-mono text-xs text-red-400">{generalForm.formState.errors.mensaje.message}</p>}
                 </div>
-                {submitStatus === "success" && <p className="font-mono text-sm text-green-400">Mensaje enviado. Te respondemos pronto.</p>}
-                {submitStatus === "error" && <p className="font-mono text-sm text-red-400">{errorMessage}</p>}
-                {submitStatus === "rate-limited" && <p className="font-mono text-sm text-yellow-400">Limite de envios alcanzado. Contactanos por WhatsApp.</p>}
-                <button type="submit" disabled={submitStatus === "loading"} className="w-full border border-[#FF6A00] bg-[#FF6A00] py-3 font-mono text-xs uppercase tracking-widest text-[#F0F0F0] transition-all disabled:opacity-50">
-                  {submitStatus === "loading" ? "Enviando..." : "Enviar"}
+                {submitStatus === "success" && (
+                  <p className="font-mono text-sm text-green-400">
+                    Completá el envío en WhatsApp. Si no se abrió,{" "}
+                    <a href={contactUrl} target="_blank" rel="noopener noreferrer" className="underline">tocá acá</a>.
+                  </p>
+                )}
+                <button type="submit" className="w-full border border-[#FF6A00] bg-[#FF6A00] py-3 font-mono text-xs uppercase tracking-widest text-[#F0F0F0] transition-all">
+                  Enviar por WhatsApp
                 </button>
               </form>
             )}
